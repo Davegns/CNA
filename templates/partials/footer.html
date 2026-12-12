@@ -1,0 +1,29 @@
+{% load wagtailcore_tags %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="footer-logo">{{ nav.brand_name }}</span>
+        {% if nav.brand_tagline %}<p>{{ nav.brand_tagline }}</p>{% endif %}
+      </div>
+      <div class="footer-columns">
+        {% for column in nav.footer_columns.all %}
+          <div class="footer-column">
+            <h2>{{ column.title }}</h2>
+            <ul>
+              {% for link in column.links %}
+                {% if link.block_type == "link" %}
+                  <li>{% include_block link %}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>{{ nav.legal_text }}</span>
+      <span>Built with Django and Wagtail for educational use.</span>
+    </div>
+  </div>
+</footer>

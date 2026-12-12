@@ -1,0 +1,28 @@
+{% load wagtailimages_tags %}
+{% with story=story.specific %}
+<article class="card card--{{ variant }}">
+  {% if story.hero_image %}
+    <a class="card-media" href="{{ story.url }}" tabindex="-1" aria-hidden="true">
+      {% if variant == "compact" %}
+        {% image story.hero_image fill-200x150 alt=story.hero_alt loading="lazy" %}
+      {% elif variant == "lead" %}
+        {% image story.hero_image fill-760x428 alt=story.hero_alt loading="lazy" %}
+      {% else %}
+        {% image story.hero_image fill-420x315 alt=story.hero_alt loading="lazy" %}
+      {% endif %}
+    </a>
+  {% endif %}
+  <div class="card-body">
+    <span class="kicker">{{ story.section_name }}</span>
+    <h3 class="card-title"><a href="{{ story.url }}">{{ story.title }}</a></h3>
+    {% if story.dek and variant != "compact" %}
+      <p class="card-dek">{{ story.dek }}</p>
+    {% endif %}
+    {% if variant == "compact" %}
+      <span class="meta">{{ story.first_published_at|timesince }} ago</span>
+    {% else %}
+      <span class="meta">{{ story.first_published_at|date:"j M Y, H:i" }}</span>
+    {% endif %}
+  </div>
+</article>
+{% endwith %}

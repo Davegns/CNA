@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container listing">
+  <header class="listing-head">
+    <h1>Search</h1>
+    <form class="search-form" action="/search/" method="get" role="search">
+      <label class="visually-hidden" for="page-search">Search stories</label>
+      <input id="page-search" name="q" type="search" value="{{ query }}" placeholder="Search stories">
+      <button type="submit">Search</button>
+    </form>
+    {% if topic %}
+      <p class="search-summary">Topic: <strong>{{ topic.name }}</strong> · <a href="/search/">Clear</a></p>
+    {% endif %}
+  </header>
+
+  {% if query or topic %}
+    <p class="search-summary">{{ result_count }} result{{ result_count|pluralize }}</p>
+    <h2 class="visually-hidden">Search results</h2>
+    <ul class="section-list section-list--three">
+      {% for story in page_obj %}
+        <li>{% include "partials/story_card.html" with story=story variant="standard" %}</li>
+      {% empty %}
+        <li class="empty-state">
+          <p>No stories matched your search.</p>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Search pages">
+        {% if page_obj.has_previous %}
+          <a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="search-summary">Enter a keyword to search published stories.</p>
+  {% endif %}
+</div>
+{% endblock %}

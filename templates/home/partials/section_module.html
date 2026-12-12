@@ -1,0 +1,21 @@
+{% load wagtailimages_tags %}
+<section class="container module section-module" aria-labelledby="section-{{ block.value.section.slug }}">
+  <header class="module-head">
+    <h2 id="section-{{ block.value.section.slug }}">{{ block.value.heading|default:block.value.section.name }}</h2>
+    {% if block.value.more_link %}
+      <a class="more-link" href="{{ block.value.more_link.url }}">More</a>
+    {% endif %}
+  </header>
+  <div class="section-grid">
+    {% if block.value.lead %}
+      <div class="section-lead">
+        {% include "partials/story_card.html" with story=block.value.lead variant="lead" %}
+      </div>
+    {% endif %}
+    <ul class="section-list">
+      {% for item in block.value.stories %}
+        <li>{% include "partials/story_card.html" with story=item variant="standard" %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

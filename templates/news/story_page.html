@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block title %}{% firstof page.seo_title page.title %}{% endblock %}
+{% block meta_description %}{{ page.dek }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block og_image %}
+  {% if page.hero_image %}<meta property="og:image" content="{{ page.hero_image.full_url }}">{% endif %}
+{% endblock %}
+
+{% block structured_data %}
+  {{ page.get_json_ld|json_script:"story-structured-data" }}
+{% endblock %}
+
+{% block content %}
+<article class="story container">
+  <header class="story-head">
+    <span class="kicker">{{ page.section_name }}</span>
+    <h1>{{ page.title }}</h1>
+    {% if page.dek %}<p class="story-dek">{{ page.dek }}</p>{% endif %}
+  </header>
+
+  {% if page.hero_image %}
+    <figure class="story-figure">
+      {% image page.hero_image fill-1100x619 alt=page.hero_alt fetchpriority="high" %}
+      {% if page.hero_caption %}<figcaption>{{ page.hero_caption }}</figcaption>{% endif %}
+    </figure>
+  {% endif %}
+
+  <div class="story-meta">
+    <div class="story-authors">
+      {% for author in page.authors.all %}<span>{{ author.name }}</span>{% endfor %}
+    </div>
+    <time datetime="{{ page.first_published_at|date:'c' }}">{{ page.first_published_at|date:"j M Y, H:i" }}</time>
+  </div>
+
+  <div class="story-body">
+    {% for block in page.body %}
+      {% if block.block_type == "paragraph" %}
+        <div class="body-text">{{ block.value|richtext }}</div>
+      {% elif block.block_type == "heading" %}
+        <h2 class="body-heading">{{ block.value }}</h2>
+      {% elif block.block_type == "quote" %}
+        <blockquote class="body-quote">
+          <p>{{ block.value.quote }}</p>
+          {% if block.value.attribution %}<cite>{{ block.value.attribution }}</cite>{% endif %}
+        </blockquote>
+      {% elif block.block_type == "image" %}
+        <figure>
+          {% image block.value.image fill-900x506 alt=block.value.caption|default:"Article image" loading="lazy" %}
+          {% if block.value.caption %}<figcaption>{{ block.value.caption }}</figcaption>{% endif %}
+        </figure>
+      {% endif %}
+    {% endfor %}
+  </div>
+</article>
+
+{% if related_stories %}
+<section class="container module related">
+  <header class="module-head"><h2>Also worth reading</h2></header>
+  <ul class="section-list section-list--three">
+    {% for item in related_stories %}
+      <li>{% include "partials/story_card.html" with story=item variant="standard" %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

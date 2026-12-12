@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block content %}
+<div class="container listing">
+  <header class="listing-head">
+    <h1>{{ page.title }}</h1>
+    {% if page.intro %}<div class="listing-intro">{{ page.intro|richtext }}</div>{% endif %}
+  </header>
+  <h2 class="visually-hidden">Latest stories</h2>
+  <ul class="section-list section-list--three">
+    {% for story in stories %}
+      <li>{% include "partials/story_card.html" with story=story variant="standard" %}</li>
+    {% empty %}
+      <li class="empty-state"><p>No stories have been published yet.</p></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

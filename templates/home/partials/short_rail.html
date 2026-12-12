@@ -1,0 +1,8 @@
+<aside class="short-rail" aria-labelledby="short-rail-heading">
+  <h2 id="short-rail-heading" class="rail-heading">{{ block.value.heading }}</h2>
+  <ul class="rail-list">
+    {% for item in block.value.stories %}
+      <li>{% include "partials/story_card.html" with story=item variant="compact" %}</li>
+    {% endfor %}
+  </ul>
+</aside>

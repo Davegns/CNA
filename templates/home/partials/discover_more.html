@@ -1,0 +1,10 @@
+<section class="discover-band">
+  <div class="container discover-inner">
+    <h2>{{ block.value.heading }}</h2>
+    <ul class="chip-list">
+      {% for topic in block.value.topics %}
+        <li><a class="chip" href="/search/?topic={{ topic.slug }}">{{ topic.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

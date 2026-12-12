@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="homepage">
+  <h1 class="visually-hidden">CNA Clone: breaking news and analysis</h1>
+  {% for row in page.layout %}
+    {% if row.type == "band" %}
+      <section class="band" aria-label="Top stories">
+        <div class="container band-grid">
+          {% include "home/partials/hero_grid.html" with block=row.hero %}
+          {% if row.rail %}
+            {% include "home/partials/short_rail.html" with block=row.rail %}
+          {% endif %}
+        </div>
+      </section>
+    {% else %}
+      {% include "home/partials/module.html" with block=row.block %}
+    {% endif %}
+  {% empty %}
+    <div class="container empty-state">
+      <h1>Homepage has no modules yet</h1>
+      <p>Add homepage modules in the admin panel to build the page.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

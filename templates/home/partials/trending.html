@@ -1,0 +1,19 @@
+<section class="container module">
+  <header class="module-head">
+    <h2>{{ block.value.heading }}</h2>
+  </header>
+  <ol class="river">
+    {% for item in block.value.stories %}
+      {% with story=item.specific %}
+      <li class="river-item">
+        <span class="river-rank" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+        <div class="river-body">
+          <span class="kicker">{{ story.section_name }}</span>
+          <h3><a href="{{ story.url }}">{{ story.title }}</a></h3>
+        </div>
+        <span class="meta">{{ story.first_published_at|date:"j M Y" }}</span>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ol>
+</section>

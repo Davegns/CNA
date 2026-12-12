@@ -1,0 +1,22 @@
+{% load wagtailimages_tags %}
+{% with lead=block.value.lead.specific %}
+<div class="hero-grid">
+  <div class="hero-lead">
+    {% if lead.hero_image %}
+      <a class="hero-media" href="{{ lead.url }}" tabindex="-1" aria-hidden="true">
+        {% image lead.hero_image fill-860x484 alt=lead.hero_alt fetchpriority="high" %}
+      </a>
+    {% endif %}
+    <span class="kicker">{{ lead.section_name }}</span>
+    <h2 class="hero-title"><a href="{{ lead.url }}">{{ lead.title }}</a></h2>
+    {% if lead.dek %}<p class="hero-dek">{{ lead.dek }}</p>{% endif %}
+    <span class="meta">{{ lead.first_published_at|timesince }} ago</span>
+  </div>
+
+  <ul class="hero-secondary">
+    {% for item in block.value.secondary %}
+      <li>{% include "partials/story_card.html" with story=item variant="compact" %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endwith %}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+db.sqlite3
+staticfiles/
+media/
+.DS_Store
+*.log
+.env
+
+# Large local reference captures, not part of the deployable app
+screenshots/

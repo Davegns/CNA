@@ -1,0 +1,39 @@
+<header class="site-header">
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <a class="brand" href="/">{{ nav.brand_name }}</a>
+      <div class="utility-actions">
+        <form class="header-search" action="/search/" method="get" role="search">
+          <label class="visually-hidden" for="site-search">Search</label>
+          <input id="site-search" name="q" type="search" placeholder="{{ nav.search_placeholder }}" value="{{ request.GET.q|default:'' }}">
+          <button type="submit">Search</button>
+        </form>
+        <a class="signin" href="#">{{ nav.sign_in_label }}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="primary-bar">
+    <div class="container">
+      <nav aria-label="Primary">
+        <ul class="primary-nav">
+          {% for item in nav.primary_items %}
+            <li><a href="{{ item.href }}"{% if request.path == item.href %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="secondary-bar">
+    <div class="container">
+      <nav aria-label="Sections">
+        <ul class="secondary-nav">
+          {% for item in nav.secondary_items %}
+            <li><a href="{{ item.href }}"{% if request.path == item.href %} aria-current="page"{% endif %}{% if item.is_external %} rel="noopener noreferrer" target="_blank"{% endif %}>{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>

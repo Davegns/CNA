@@ -1,0 +1,31 @@
+# Single-account deployment: one Render Blueprint creates the web service, the
+# Postgres database and the media disk. Import this file from the Render
+# dashboard ("New > Blueprint") after pushing the repo to a Git host.
+databases:
+  - name: cna-db
+    databaseName: cna_clone
+    user: cna_clone
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: cna-clone
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    healthCheckPath: /healthz/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cna-db
+          property: connectionString
+    disk:
+      name: media
+      mountPath: /app/media
+      sizeGB: 1

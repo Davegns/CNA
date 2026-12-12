@@ -1,0 +1,40 @@
+{% load static wagtailcore_tags wagtailimages_tags navigation_tags %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% firstof page.seo_title page.title %}{% endblock %} - CNA Clone</title>
+  <meta name="description" content="{% block meta_description %}{% firstof page.search_description page.dek %}{% endblock %}">
+  <link rel="canonical" href="{{ page.full_url|default:request.build_absolute_uri }}">
+
+  <meta property="og:site_name" content="CNA Clone">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% firstof page.seo_title page.title %}">
+  <meta property="og:description" content="{% firstof page.search_description page.dek %}">
+  <meta property="og:url" content="{{ page.full_url|default:request.build_absolute_uri }}">
+  {% block og_image %}
+    {% if page.hero_image %}
+      <meta property="og:image" content="{{ page.hero_image.full_url }}">
+    {% endif %}
+  {% endblock %}
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% firstof page.seo_title page.title %}">
+  <meta name="twitter:description" content="{% firstof page.search_description page.dek %}">
+
+  {% block structured_data %}{% endblock %}
+
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  {% navigation_settings as nav %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include "partials/header.html" with nav=nav %}
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/footer.html" with nav=nav %}
+  <script src="{% static 'js/site.js' %}" defer></script>
+</body>
+</html>

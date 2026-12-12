@@ -1,0 +1,15 @@
+{% if block.block_type == "top_stories" %}
+  {% include "home/partials/top_stories.html" %}
+{% elif block.block_type == "podcasts" %}
+  {% include "home/partials/podcasts.html" %}
+{% elif block.block_type == "section_module" %}
+  {% include "home/partials/section_module.html" %}
+{% elif block.block_type == "discover_more" %}
+  {% include "home/partials/discover_more.html" %}
+{% elif block.block_type == "trending" %}
+  {% include "home/partials/trending.html" %}
+{% elif block.block_type == "hero_grid" %}
+  {% include "home/partials/hero_grid.html" %}
+{% elif block.block_type == "short_rail" %}
+  {% include "home/partials/short_rail.html" %}
+{% endif %}
