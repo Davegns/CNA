@@ -4,7 +4,6 @@ __pycache__/
 .pytest_cache/
 db.sqlite3
 staticfiles/
-media/
 .DS_Store
 *.log
 .env
