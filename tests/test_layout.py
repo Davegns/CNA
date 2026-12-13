@@ -137,20 +137,6 @@ def test_no_content_is_clipped(demo_server):
 VIEWPORTS = [1440, 1280, 1024, 768, 375]
 
 
-@pytest.fixture
-def browser():
-    if sync_playwright is None:
-        pytest.skip("Playwright is not installed")
-
-    with sync_playwright() as playwright:
-        try:
-            instance = playwright.chromium.launch()
-        except Exception as error:  # pragma: no cover - browser not downloaded
-            pytest.skip(f"Chromium is not available: {error}")
-        yield instance
-        instance.close()
-
-
 def _open(browser, base_url, width=1440, **context):
     page = browser.new_page(viewport={"width": width, "height": 900}, **context)
     page.goto(f"{base_url}/", wait_until="networkidle")

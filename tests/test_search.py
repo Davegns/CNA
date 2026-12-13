@@ -115,3 +115,38 @@ def test_se12_query_and_topic_filter_combine(client, html):
 
     assert response.status_code == 200
     assert len(soup.select(".section-list > li")) == 7
+
+
+def test_se13_pagination_keeps_the_topic_filter(client, html):
+    soup = html(client.get("/search/", {"topic": "economy"}))
+
+    next_link = soup.select_one(".pagination a")
+    assert next_link is not None
+    assert "topic=economy" in next_link["href"]
+
+
+def test_se14_a_result_card_links_to_the_story(client, html):
+    link = html(client.get("/search/", {"q": "rail"})).select_one(".card-title a")
+    assert link is not None
+
+    response = client.get(link["href"])
+    assert response.status_code == 200
+    assert link.get_text(" ", strip=True) in response.content.decode()
+
+
+def test_se15_header_search_opens_the_clicked_article(browser, demo_server):
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(f"{demo_server}/", wait_until="networkidle")
+
+    page.fill("#site-search", "rail")
+    page.press("#site-search", "Enter")
+    page.wait_for_url("**/search/?q=rail")
+
+    first_result = page.locator(".card-title a").first
+    title = first_result.inner_text().strip()
+    first_result.click()
+    page.wait_for_load_state("networkidle")
+
+    assert "/news/" in page.url
+    assert title in page.inner_text("h1")
+    page.close()

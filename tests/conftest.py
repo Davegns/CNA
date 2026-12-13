@@ -154,3 +154,20 @@ def demo_server(tmp_path_factory):
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:  # pragma: no cover
             process.kill()
+
+
+@pytest.fixture
+def browser():
+    """A Chromium instance for browser tests, skipped when unavailable."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:  # pragma: no cover - Playwright is optional locally
+        pytest.skip("Playwright is not installed")
+
+    with sync_playwright() as playwright:
+        try:
+            instance = playwright.chromium.launch()
+        except Exception as error:  # pragma: no cover - browser not downloaded
+            pytest.skip(f"Chromium is not available: {error}")
+        yield instance
+        instance.close()
