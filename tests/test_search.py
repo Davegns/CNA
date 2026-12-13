@@ -87,3 +87,21 @@ def test_se09_query_survives_a_shared_url(client, html):
     second = html(client.get("/search/", {"q": "rail"}))
 
     assert first.select_one("input[name=q]").get("value") == second.select_one("input[name=q]").get("value")
+
+
+def test_se10_section_names_find_every_story_in_that_section(client, html):
+    section_stories = list(
+        StoryPage.objects.live().public().filter(section__name="Singapore")
+    )
+    soup = html(client.get("/search/", {"q": "Singapore"}))
+
+    hrefs = {link["href"] for link in soup.select(".section-list .card-title a")}
+    assert {story.url for story in section_stories} <= hrefs
+    assert client.get(section_stories[0].url).status_code == 200
+
+
+def test_se11_partial_words_still_match(client, html):
+    soup = html(client.get("/search/", {"q": "singa"}))
+
+    hrefs = {link["href"] for link in soup.select(".section-list .card-title a")}
+    assert StoryPage.objects.get(slug="demo-singapore-0").url in hrefs

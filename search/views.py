@@ -1,7 +1,51 @@
+import re
+
 from django.core.paginator import Paginator
+from django.db.models import Case, IntegerField, Q, When
 from django.shortcuts import render
 
 from news.models import StoryPage, Topic
+
+SEARCHABLE_FIELDS = (
+    "title",
+    "dek",
+    "section__name",
+    "topics__name",
+    "authors__name",
+)
+
+
+def _substring_matches(stories, query):
+    """Case-insensitive matches so partial words and section names still work."""
+    words = [word for word in re.findall(r"\w+", query) if len(word) >= 3] or [query]
+    condition = Q()
+    for word in words:
+        match = Q()
+        for field in SEARCHABLE_FIELDS:
+            match |= Q(**{f"{field}__icontains": word})
+        condition &= match
+    return stories.filter(condition).distinct()
+
+
+def _apply_query(stories, query):
+    ranked_ids = [story.pk for story in stories.search(query)]
+    seen = set(ranked_ids)
+    extra_ids = [
+        pk
+        for pk in _substring_matches(stories, query)
+        .order_by("-first_published_at")
+        .values_list("pk", flat=True)
+        if pk not in seen
+    ]
+    ids = ranked_ids + extra_ids
+    if not ids:
+        return stories.none()
+
+    ranking = Case(
+        *[When(pk=pk, then=position) for position, pk in enumerate(ids)],
+        output_field=IntegerField(),
+    )
+    return stories.filter(pk__in=ids).order_by(ranking)
 
 
 def search(request):
@@ -15,7 +59,7 @@ def search(request):
         stories = stories.filter(topics=topic)
 
     if query:
-        stories = stories.search(query)
+        stories = _apply_query(stories, query)
     else:
         stories = stories.order_by("-first_published_at")
 
