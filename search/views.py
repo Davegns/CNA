@@ -1,6 +1,7 @@
 import re
 
 from django.core.paginator import Paginator
+from django.db import DatabaseError
 from django.db.models import Case, IntegerField, Q, When
 from django.shortcuts import render
 
@@ -31,9 +32,13 @@ def _apply_query(stories, query):
     # Search the unconstrained page set and intersect by primary key: the
     # backend cannot translate extra ORM filters such as a topic join.
     allowed_ids = set(stories.values_list("pk", flat=True))
-    ranked_ids = [
-        story.pk for story in StoryPage.objects.search(query) if story.pk in allowed_ids
-    ]
+    try:
+        ranked_ids = [
+            story.pk for story in StoryPage.objects.search(query) if story.pk in allowed_ids
+        ]
+    except DatabaseError:
+        # FTS syntax errors (for example an unmatched quote) must not 500 the page.
+        ranked_ids = []
     seen = set(ranked_ids)
     extra_ids = [
         pk

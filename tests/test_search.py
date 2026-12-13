@@ -150,3 +150,10 @@ def test_se15_header_search_opens_the_clicked_article(browser, demo_server):
     assert "/news/" in page.url
     assert title in page.inner_text("h1")
     page.close()
+
+
+@pytest.mark.parametrize("query", ['"', "NEAR(", "-", "*"])
+def test_se16_malformed_queries_still_render_results(client, query):
+    response = client.get("/search/", {"q": query})
+
+    assert response.status_code == 200
