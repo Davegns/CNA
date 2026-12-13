@@ -105,3 +105,13 @@ def test_se11_partial_words_still_match(client, html):
 
     hrefs = {link["href"] for link in soup.select(".section-list .card-title a")}
     assert StoryPage.objects.get(slug="demo-singapore-0").url in hrefs
+
+
+def test_se12_query_and_topic_filter_combine(client, html):
+    topic = Topic.objects.get(slug="singapore")
+
+    response = client.get("/search/", {"q": "singa", "topic": topic.slug})
+    soup = html(response)
+
+    assert response.status_code == 200
+    assert len(soup.select(".section-list > li")) == 7

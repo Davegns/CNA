@@ -28,7 +28,12 @@ def _substring_matches(stories, query):
 
 
 def _apply_query(stories, query):
-    ranked_ids = [story.pk for story in stories.search(query)]
+    # Search the unconstrained page set and intersect by primary key: the
+    # backend cannot translate extra ORM filters such as a topic join.
+    allowed_ids = set(stories.values_list("pk", flat=True))
+    ranked_ids = [
+        story.pk for story in StoryPage.objects.search(query) if story.pk in allowed_ids
+    ]
     seen = set(ranked_ids)
     extra_ids = [
         pk
