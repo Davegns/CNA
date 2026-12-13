@@ -50,3 +50,21 @@ def test_sd06_seed_provides_a_local_admin_account():
     from django.contrib.auth.models import User
 
     assert User.objects.filter(username="admin", is_superuser=True).exists()
+
+
+def test_sd07_prune_renditions_drops_records_whose_files_are_gone():
+    from wagtail.images import get_image_model
+
+    image = get_image_model().objects.first()
+    rendition = image.get_rendition("fill-120x80")
+    rendition.file.storage.delete(rendition.file.name)
+    assert not rendition.file.storage.exists(rendition.file.name)
+
+    call_command("prune_renditions", verbosity=0)
+
+    Rendition = get_image_model().get_rendition_model()
+    assert not Rendition.objects.filter(pk=rendition.pk).exists()
+
+    image = get_image_model().objects.get(pk=image.pk)
+    regenerated = image.get_rendition("fill-120x80")
+    assert regenerated.file.storage.exists(regenerated.file.name)

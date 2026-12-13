@@ -20,4 +20,6 @@ EXPOSE 8000
 
 # migrate is idempotent and keeps a fresh database deployable; the seed command
 # is deliberately left to a manual run so real content is never overwritten.
-CMD ["sh", "-c", "python manage.py migrate --noinput && exec granian --interface wsgi --host 0.0.0.0 --port ${PORT:-8000} cna_clone.wsgi:application"]
+# prune_renditions drops rendition rows whose files did not survive the last
+# boot (the free plan's media directory is ephemeral) so they regenerate.
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py prune_renditions && exec granian --interface wsgi --host 0.0.0.0 --port ${PORT:-8000} cna_clone.wsgi:application"]
